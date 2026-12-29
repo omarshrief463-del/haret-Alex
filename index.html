@@ -2,7 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>حكاية حارة 3D — إسكندرية | إصدار 2.2</title>
+<title>حكاية حارة 3D — إسكندرية | إصدار 2.3</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#172932">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap');
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#8ba6a0;color:#fff;font-family:Cairo,Tahoma,sans-serif;touch-action:none}#scene{position:fixed;inset:0}canvas{display:block}
@@ -36,17 +37,22 @@ button{outline:none;-webkit-tap-highlight-color:transparent;touch-action:none;us
 #run{background:linear-gradient(145deg,#426d9bee,#203d64ee)}
 @media(max-height:480px){.joystick{width:104px;height:104px}.actions button{height:54px;min-width:60px}.mission{width:210px}.help{display:none}}
 
+
+/* 2.3 main menu and landscape-first layout */
+@media(orientation:portrait){body{width:100vh;height:100vw;position:fixed;top:0;left:100vw;transform:rotate(90deg);transform-origin:top left}#scene{inset:0}}
+.start{width:min(520px,82vw);padding:clamp(18px,3vw,32px);background:linear-gradient(145deg,rgba(12,26,34,.96),rgba(32,42,43,.93));border:1px solid #e8bd7655;border-radius:26px;box-shadow:0 24px 80px #0009}.start .hero{font-size:clamp(42px,7vw,70px);filter:drop-shadow(0 7px 8px #0008)}.menu-kicker{color:#e6b66c;font-size:11px;font-weight:900;letter-spacing:2px}.start h1{font-size:clamp(26px,4vw,40px);margin:5px 0}.start p{max-width:390px;margin:0 auto 18px}.menu-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.menu-actions button{min-height:49px;border-radius:15px}.menu-actions #startBtn{grid-column:1/-1;font-size:16px}.start button.secondary{background:linear-gradient(145deg,#314650,#1c2c34);color:#fff;border:1px solid #ffffff30}.version{display:block;margin-top:15px;color:#aebcbe;font-size:10px}.setting-row{display:flex;justify-content:space-between;align-items:center;padding:11px 2px;border-bottom:1px solid #ffffff20;font-size:13px}.setting-row select{background:#253943;color:#fff;border:1px solid #ffffff33;border-radius:9px;padding:7px;font:inherit}.setting-row input{width:20px;height:20px;accent-color:#d99a4e}.menu-fab{display:none;position:fixed;z-index:8;top:12px;left:12px;border:1px solid #ffffff45;border-radius:12px;padding:9px 13px;background:#172932dd;color:white;font:800 12px Cairo;touch-action:manipulation}.menu-fab.visible{display:block}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
-<div id="scene"></div><div class="rotate"><div><div class="phone">📱</div><h2>لف الموبايل بالعرض</h2><p>حكاية حارة مصممة للعب بالعرض</p></div></div><div id="error"><h2>تعذر تحميل محرك 3D</h2><p>تأكد من اتصال الإنترنت وافتح الملف مرة أخرى. اللعبة تستخدم محرك Three.js من الإنترنت.</p></div>
+<div id="scene"></div><div id="error"><h2>تعذر تحميل محرك 3D</h2><p>تأكد من اتصال الإنترنت وافتح الملف مرة أخرى. اللعبة تستخدم محرك Three.js من الإنترنت.</p></div>
 <div class="top"><div class="brand panel"><div class="logo">🏘️</div><div><b>حكاية حارة <span style="color:#ffc65f">3D</span></b><small>إسكندرية • المنشية ومحطة الرمل</small></div></div><div class="stats panel"><div>💰 فلوس<strong id="money">120 ج</strong></div><div>⭐ سمعة<strong id="rep">0</strong></div><div>🕒 وقت<strong id="clock">08:00</strong></div></div></div>
 <div class="mission panel"><small>📌 المهمة الحالية</small><b id="missionTitle">صباح الفل يا جار!</b><span id="missionText">روح قابل عم رجب عند القهوة.</span></div>
 <div class="controls"><div class="stick-wrap"><div id="joystick" class="joystick"><div class="stick-ring"></div><div id="stick" class="stick"></div></div><div class="stick-caption">حرّك الشخصية</div></div><div class="actions"><button id="interact"><em>✋</em><span>تفاعل</span></button><button id="run"><em>🏃</em><span>جري</span></button><button id="ride"><em>🛺</em><span>اركب</span></button><button id="enter"><em>🚪</em><span>ادخل</span></button></div></div>
 <div class="help">WASD أو الأسهم للحركة • اركب التوك توك أو الميكروباص • ادخل البيوت والمحلات من الباب • اسحب الشاشة لتغيير الكاميرا</div>
 <div class="toast" id="toast"></div><div class="dialog panel" id="dialog"><h2 id="dTitle"></h2><p id="dText"></p><div class="buttons" id="dButtons"></div></div>
-<div class="start panel show" id="start"><div class="hero">🇪🇬 🛺</div><h1>حكاية حارة 3D — إسكندرية 2.2</h1><p>أهلاً بيك في الحارة يا معلم! عالم ثلاثي الأبعاد بمنظور خلف الشخصية، شوارع مصرية وشخصيات تقدر تتفاعل معاها.<br>ابدأ واستكشف بنفسك.</p><button id="startBtn">انزل الحارة</button></div>
+<div class="start panel show" id="start"><div class="hero">🇪🇬 🏙️</div><div class="menu-kicker">عالم مفتوح • إسكندرية</div><h1>حكاية حارة</h1><p>عيش يومك في شوارع المنشية ومحطة الرمل، قابل أهل الحارة وسوق عربيتك واكتشف المدينة.</p><div class="menu-actions"><button id="startBtn">▶ ابدأ اللعبة</button><button id="settingsBtn" class="secondary">⚙ الإعدادات</button><button id="installBtn" class="secondary">⬇ تثبيت التطبيق</button></div><small class="version">الإصدار 2.3</small></div><div class="dialog panel" id="settings"><h2>⚙ إعدادات اللعبة</h2><p>اضبط التجربة قبل ما تنزل الحارة.</p><label class="setting-row">الصوت <input id="soundToggle" type="checkbox" checked></label><label class="setting-row">جودة الرسومات <select id="quality"><option value="high">عالية</option><option value="balanced">متوازنة</option><option value="low">أداء أسرع</option></select></label><div class="buttons"><button id="saveSettings">حفظ</button><button class="alt" id="backMenu">رجوع</button></div></div><button id="menuBtn" class="menu-fab">☰ القائمة</button>
 <script type="module">
 import * as THREE from 'three';
 try{
@@ -95,7 +101,9 @@ function makeBuilding(x,z,w,d,color,name,shop=false){
 }
 const roadMat=asphalt;function road(x,z,w,d){let r=new THREE.Mesh(new THREE.PlaneGeometry(w,d),roadMat);r.rotation.x=-Math.PI/2;r.position.set(x,.025,z);r.receiveShadow=true;scene.add(r)}
 road(0,0,180,13);road(0,23,180,13);road(-22,0,12,180);road(20,0,12,180);road(62,0,12,180);
-sidewalk(0,-8.2,180,2.1);sidewalk(0,8.2,180,2.1);sidewalk(0,14.8,180,2.1);sidewalk(0,31.2,180,2.1);sidewalk(-29,0,2.1,180);sidewalk(-15,0,2.1,180);sidewalk(13,0,2.1,180);sidewalk(27,0,2.1,180);sidewalk(55,0,2.1,180);sidewalk(69,0,2.1,180);
+// Sidewalks are broken at every junction so crossings stay open and roads connect.
+for(const [z,segments] of [[-8.2,[[-85,-29],[-15,13],[27,55],[69,85]]],[8.2,[[-85,-29],[-15,13],[27,55],[69,85]]],[14.8,[[-85,-29],[-15,13],[27,55],[69,85]]],[31.2,[[-85,-29],[-15,13],[27,55],[69,85]]]])for(const [a,b] of segments)sidewalk((a+b)/2,z,b-a,2.1);
+for(const x of [-29,-15,13,27,55,69])for(const [a,b] of [[-85,-29],[-15,13],[27,55],[69,85]])sidewalk(x,(a+b)/2,2.1,b-a);
 const dashMat=mat(0xe6d5b0);for(let x=-85;x<88;x+=8){box(scene,x,.06,0,4,.04,.18,0xe4d5b5);box(scene,x,.06,23,4,.04,.18,0xe4d5b5)}
 for(let z=-85;z<88;z+=8){box(scene,-22,.06,z,.18,.04,4,0xe4d5b5);box(scene,20,.06,z,.18,.04,4,0xe4d5b5)}
 // Street-life details: shop awnings, benches, bins, utility poles and overhead wires.
@@ -179,6 +187,14 @@ function makeMicrobus(x,z){
  return g;
 }
 const microbus=makeMicrobus(12,15);
+// Vehicle finish pass: bumpers, mirrors, wheel hubs and windshield highlights.
+function detailVehicle(g,bodyColor=0x242a2d){
+ const bumper=mat(bodyColor,.55),glass=new THREE.MeshStandardMaterial({color:0x8db8c2,metalness:.25,roughness:.22});
+ for(const z of [-1.72,1.72]){const b=new THREE.Mesh(new THREE.BoxGeometry(2.05,.16,.13),bumper);b.position.set(0,.48,z);g.add(b)}
+ for(const x of [-1,1])for(const z of [-.95,.95]){const hub=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.215,16),mat(0xb8bfc0,.35));hub.rotation.z=Math.PI/2;hub.position.set(x*1.02,.4,z);g.add(hub)}
+ for(const x of [-1,1]){const mirror=new THREE.Mesh(new THREE.BoxGeometry(.24,.13,.22),mat(0x20282b,.45));mirror.position.set(x*1.2,1.55,-.45);g.add(mirror)}
+}
+detailVehicle(tuk,0x292c2b);detailVehicle(microbus,0x263238);
 const player=makePerson('أنت',2,10,0x27628a,0xc98769);player.group.position.y=0; // third-person avatar
 // player face/hair details are modeled as 3D meshes, not a photo likeness
 let money=120,rep=0,quest=0,bag=false,driving=false,run=false,clock=480,dialogOpen=false,toastTimer=0;
@@ -256,7 +272,16 @@ joy.addEventListener('contextmenu',e=>e.preventDefault());
 document.querySelectorAll('.actions button').forEach(b=>{b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation()})});
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' '||e.key==='Enter'){e.preventDefault();interact()}if(e.key==='Escape')close()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 let dragging=false,lastX=0,orbit=0;renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX});addEventListener('pointerup',()=>dragging=false);addEventListener('pointermove',e=>{if(dragging){orbit-=(e.clientX-lastX)*.006;lastX=e.clientX}});
-document.querySelector('#startBtn').onclick=()=>{document.querySelector('#start').classList.remove('show');toast('صباح الفل! انزل اكتشف الحارة ❤️')};
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+let deferredInstall=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;document.querySelector('#installBtn').textContent='⬇ تثبيت التطبيق'});
+document.querySelector('#installBtn').onclick=async()=>{if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null}else toast('من قائمة المتصفح اختار إضافة إلى الشاشة الرئيسية أو تثبيت التطبيق')};
+const settings=document.querySelector('#settings');
+document.querySelector('#settingsBtn').onclick=()=>settings.classList.add('show');
+document.querySelector('#backMenu').onclick=()=>settings.classList.remove('show');
+document.querySelector('#saveSettings').onclick=()=>{const q=document.querySelector('#quality').value;renderer.setPixelRatio(Math.min(devicePixelRatio,q==='low'?.85:q==='balanced'?1.15:1.7));renderer.shadowMap.enabled=q!=='low';settings.classList.remove('show');toast('تم حفظ الإعدادات')};
+document.querySelector('#startBtn').onclick=()=>{document.querySelector('#start').classList.remove('show');document.querySelector('#menuBtn').classList.add('visible');if(screen.orientation?.lock)screen.orientation.lock('landscape').catch(()=>{});toast('صباح الفل! انزل اكتشف الحارة ❤️')};
+document.querySelector('#menuBtn').onclick=()=>{document.querySelector('#start').classList.add('show');document.querySelector('#menuBtn').classList.remove('visible')};
 const clockEl=document.querySelector('#clock');const clockTick=()=>{clock+=.025;let h=Math.floor(clock/60)%24,m=Math.floor(clock%60);clockEl.textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')};
 const target=new THREE.Vector3();const cameraOffset=new THREE.Vector3();
 function frame(){requestAnimationFrame(frame);let dx=0,dz=0;if(keys.arrowup||keys.w||touch.up)dz--;if(keys.arrowdown||keys.s||touch.down)dz++;if(keys.arrowleft||keys.a||touch.left)dx--;if(keys.arrowright||keys.d||touch.right)dx++;

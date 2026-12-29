@@ -1,0 +1,13 @@
+{
+  "name": "حكاية حارة 3D - إسكندرية",
+  "short_name": "حكاية حارة",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "icons": [{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}],
+  "orientation": "landscape",
+  "background_color": "#172932",
+  "theme_color": "#172932"
+}
