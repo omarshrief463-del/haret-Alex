@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>حكاية حارة 3D — إسكندرية | إصدار 2.2</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap');
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#8ba6a0;color:#fff;font-family:Cairo,Tahoma,sans-serif;touch-action:none}#scene{position:fixed;inset:0}canvas{display:block}
+.panel{background:rgba(15,23,28,.84);border:1px solid #ffffff28;backdrop-filter:blur(12px);box-shadow:0 8px 28px #0004;border-radius:15px}
+.top{position:fixed;z-index:4;top:11px;right:11px;left:11px;display:flex;align-items:start;justify-content:space-between;gap:8px;pointer-events:none}.brand{padding:8px 12px;display:flex;align-items:center;gap:9px}.logo{width:39px;height:39px;border-radius:12px;background:linear-gradient(140deg,#ffd06b,#b35c2c);display:grid;place-items:center;font-size:23px}.brand b{font-size:14px;display:block}.brand small{font-size:10px;color:#c6d0d1}.stats{display:flex;gap:12px;padding:8px 11px;font-size:10px}.stats strong{display:block;color:#ffc65f;font-size:14px}.mission{position:fixed;z-index:4;right:11px;top:72px;width:min(255px,64vw);padding:9px 12px;pointer-events:none}.mission small{color:#ffc65f;font-weight:900}.mission b{display:block;font-size:12px}.mission span{font-size:10px;color:#cbd4d4}
+.controls{position:fixed;z-index:5;bottom:14px;left:13px;right:13px;display:flex;align-items:end;justify-content:space-between;pointer-events:none}.pad{display:grid;grid-template-columns:46px 46px 46px;grid-template-rows:46px 46px 46px;gap:4px;pointer-events:auto}.pad button,.actions button,.dialog button,.start button{border:1px solid #ffffff3b;background:#16242bdc;color:#fff;border-radius:14px;font:900 17px Cairo;box-shadow:0 5px 15px #0005;touch-action:none}.pad .up{grid-column:2}.pad .left{grid-column:1;grid-row:2}.pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}.actions{display:flex;gap:6px;pointer-events:auto}.actions button{width:57px;height:57px;font-size:10px;display:grid;place-items:center}.actions em{font-style:normal;font-size:20px;line-height:1}
+.dialog,.start{position:fixed;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);width:min(430px,calc(100vw - 28px));padding:20px;display:none}.dialog.show,.start.show{display:block}.dialog h2,.start h1{color:#ffc65f;margin:0 0 8px}.dialog p,.start p{font-size:13px;line-height:1.9;color:#d7dfdf;margin:0 0 14px}.dialog .buttons{display:flex;gap:8px;flex-wrap:wrap}.dialog button,.start button{padding:9px 15px;background:linear-gradient(135deg,#ffd16d,#c77936);color:#302115;font-size:12px}.dialog button.alt{background:#35464e;color:#fff}.start{text-align:center}.start .hero{font-size:49px}.start h1{font-size:30px}.start button{font-size:15px;padding:11px 23px}
+.toast{position:fixed;z-index:12;bottom:115px;left:50%;transform:translateX(-50%);background:#14232beF;border:1px solid #ffffff35;border-radius:13px;padding:9px 15px;font-size:12px;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap}.toast.show{opacity:1;bottom:130px}.help{position:fixed;bottom:7px;left:50%;transform:translateX(-50%);font-size:9px;color:#fff;text-shadow:0 2px 4px #000;white-space:nowrap;pointer-events:none}
+#error{display:none;position:fixed;inset:0;background:#17232b;color:white;z-index:30;padding:30px;text-align:center}
+@media(min-width:800px){.controls{left:25px;right:25px;bottom:22px}.pad{grid-template-columns:54px 54px 54px;grid-template-rows:54px 54px 54px}.actions button{width:65px;height:65px}}
+
+*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{outline:none;-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none}
+.rotate{display:none;position:fixed;z-index:40;inset:0;background:#101c25f5;color:#fff;align-items:center;justify-content:center;text-align:center;padding:28px}
+.rotate .phone{font-size:58px;animation:turn 1.6s ease-in-out infinite alternate}
+@keyframes turn{to{transform:rotate(90deg)}}
+@media(orientation:portrait){.rotate{display:flex}}
+.controls{position:fixed;z-index:5;bottom:clamp(12px,3vh,26px);left:clamp(14px,3vw,38px);right:clamp(14px,3vw,38px);display:flex;align-items:end;justify-content:space-between;pointer-events:none}
+.stick-wrap{display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:auto}
+.joystick{position:relative;width:clamp(112px,16vw,154px);height:clamp(112px,16vw,154px);border-radius:50%;touch-action:none;display:grid;place-items:center;background:radial-gradient(circle,#ffffff12 0 42%,#0a1724a8 43% 68%,#ffffff18 69% 72%,#101b25aa 73%);border:1px solid #ffffff42;box-shadow:0 10px 28px #0007,inset 0 0 22px #0007;backdrop-filter:blur(8px)}
+.stick-ring{position:absolute;inset:14%;border:1px solid #ffffff22;border-radius:50%}
+.stick{position:absolute;width:42%;height:42%;border-radius:50%;background:linear-gradient(145deg,#f5d99c,#b87839);border:3px solid #fff7;box-shadow:0 7px 16px #0008,inset 0 2px 4px #fff8;transform:translate(0,0);pointer-events:none}
+.stick-caption{font-size:10px;color:#fff;text-shadow:0 2px 5px #000;background:#101c25a8;padding:3px 10px;border-radius:20px}
+.actions{display:flex;gap:clamp(6px,1.2vw,13px);pointer-events:auto;align-items:end}
+.actions button{min-width:clamp(62px,8vw,88px);height:clamp(56px,9vh,72px);padding:6px 9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid #ffffff55;border-radius:18px;color:#fff;background:linear-gradient(145deg,#263d49ee,#101c25ed);box-shadow:0 8px 20px #0007,inset 0 1px #ffffff24;backdrop-filter:blur(9px);font:800 clamp(10px,1.15vw,13px) Cairo}
+.actions button em{font-style:normal;font-size:clamp(20px,2.2vw,27px);line-height:1}
+.actions button:active{transform:scale(.94);filter:brightness(1.2)}
+#interact{background:linear-gradient(145deg,#a75d35ee,#63351fee)}
+#ride{background:linear-gradient(145deg,#287c78ee,#164c4bee)}
+#enter{background:linear-gradient(145deg,#92713fee,#4e3b21ee)}
+#run{background:linear-gradient(145deg,#426d9bee,#203d64ee)}
+@media(max-height:480px){.joystick{width:104px;height:104px}.actions button{height:54px;min-width:60px}.mission{width:210px}.help{display:none}}
+
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="scene"></div><div class="rotate"><div><div class="phone">📱</div><h2>لف الموبايل بالعرض</h2><p>حكاية حارة مصممة للعب بالعرض</p></div></div><div id="error"><h2>تعذر تحميل محرك 3D</h2><p>تأكد من اتصال الإنترنت وافتح الملف مرة أخرى. اللعبة تستخدم محرك Three.js من الإنترنت.</p></div>
+<div class="top"><div class="brand panel"><div class="logo">🏘️</div><div><b>حكاية حارة <span style="color:#ffc65f">3D</span></b><small>إسكندرية • المنشية ومحطة الرمل</small></div></div><div class="stats panel"><div>💰 فلوس<strong id="money">120 ج</strong></div><div>⭐ سمعة<strong id="rep">0</strong></div><div>🕒 وقت<strong id="clock">08:00</strong></div></div></div>
+<div class="mission panel"><small>📌 المهمة الحالية</small><b id="missionTitle">صباح الفل يا جار!</b><span id="missionText">روح قابل عم رجب عند القهوة.</span></div>
+<div class="controls"><div class="stick-wrap"><div id="joystick" class="joystick"><div class="stick-ring"></div><div id="stick" class="stick"></div></div><div class="stick-caption">حرّك الشخصية</div></div><div class="actions"><button id="interact"><em>✋</em><span>تفاعل</span></button><button id="run"><em>🏃</em><span>جري</span></button><button id="ride"><em>🛺</em><span>اركب</span></button><button id="enter"><em>🚪</em><span>ادخل</span></button></div></div>
+<div class="help">WASD أو الأسهم للحركة • اركب التوك توك أو الميكروباص • ادخل البيوت والمحلات من الباب • اسحب الشاشة لتغيير الكاميرا</div>
+<div class="toast" id="toast"></div><div class="dialog panel" id="dialog"><h2 id="dTitle"></h2><p id="dText"></p><div class="buttons" id="dButtons"></div></div>
+<div class="start panel show" id="start"><div class="hero">🇪🇬 🛺</div><h1>حكاية حارة 3D — إسكندرية 2.2</h1><p>أهلاً بيك في الحارة يا معلم! عالم ثلاثي الأبعاد بمنظور خلف الشخصية، شوارع مصرية وشخصيات تقدر تتفاعل معاها.<br>ابدأ واستكشف بنفسك.</p><button id="startBtn">انزل الحارة</button></div>
+<script type="module">
+import * as THREE from 'three';
+try{
+const host=document.querySelector('#scene');
+const renderer=new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;host.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xa9c4ca);scene.fog=new THREE.Fog(0xa9c4ca,58,185);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,250);camera.position.set(0,7,11);
+scene.add(new THREE.HemisphereLight(0xe2f2ff,0x78634c,2.25));const sun=new THREE.DirectionalLight(0xffe5c2,3.35);sun.position.set(-28,48,20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;scene.add(sun);
+const mat=(color,roughness=.85)=>new THREE.MeshStandardMaterial({color,roughness});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),mat(0xb8a47d));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+// Procedural street surface: fine asphalt grain and worn patches, generated locally.
+function noiseTexture(base, speckle, size=512){const c=document.createElement('canvas');c.width=c.height=size;const ctx=c.getContext('2d');ctx.fillStyle='#'+Number(base).toString(16).padStart(6,'0');ctx.fillRect(0,0,size,size);for(let i=0;i<17000;i++){let v=Math.random()*speckle, a=.025+Math.random()*.12;ctx.fillStyle=`rgba(${v|0},${v|0},${v|0},${a})`;let x=Math.random()*size,y=Math.random()*size;ctx.fillRect(x,y,1+Math.random()*2,1+Math.random()*2)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(5,5);return t}
+const asphalt=new THREE.MeshStandardMaterial({color:0x777a78,roughness:1,map:noiseTexture(0x777777,255)});
+const plaster=()=>mat(0xffffff,.96);
+function sidewalk(x,z,w,d){let m=new THREE.Mesh(new THREE.BoxGeometry(w,.22,d),mat(0xb9a88c));m.position.set(x,.11,z);m.receiveShadow=true;scene.add(m);for(let xx=x-w/2+1;xx<x+w/2;xx+=2.2){let seam=new THREE.Mesh(new THREE.BoxGeometry(.035,.012,d),mat(0x887e6d));seam.position.set(xx,.23,z);scene.add(seam)}}
+
+function box(parent,x,y,z,w,h,d,color,opts={}){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color,opts.roughness??.85));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function cyl(parent,x,y,z,r1,r2,h,color,seg=12){let m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),mat(color));m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
+function sphere(parent,x,y,z,r,color,scale){let m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),mat(color));m.position.set(x,y,z);if(scale)m.scale.set(...scale);m.castShadow=true;parent.add(m);return m}
+function makeBuilding(x,z,w,d,color,name,shop=false){
+ let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ const side=z>0?-1:1,front=side*(d/2);
+ box(g,0,3.4,0,w,6.8,d,color);box(g,0,6.9,0,w+.35,.28,d+.35,0x8a6045);
+ let cols=Math.max(2,Math.floor(w/2.1));
+ for(let i=0;i<cols;i++)for(let floor=0;floor<2;floor++){
+  let xx=-w/2+1.15+i*(w-2.3)/(cols-1),yy=2.1+floor*2.5;
+  box(g,xx,yy,front,.82,1.15,.08,0x5e7f88);
+  box(g,xx,yy,front-side*.09,.9,1.25,.12,0xe8d1a5);
+  box(g,xx,yy,front+side*.09,.08,1.2,.1,0xe9cfa1);
+ }
+ box(g,0,1.05,front+side*.05,1.25,2.1,.16,0x573c2b);
+ box(g,0,2.2,front+side*.16,2.6,.4,.15,shop?0x276b63:0x9c633d);
+ if(shop){
+  box(g,0,2.25,front+side*.27,Math.min(w-1,5.8),.78,.16,0xefe0bd);
+  const canvas=document.createElement('canvas');canvas.width=768;canvas.height=180;const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#173f43';ctx.fillRect(0,0,768,180);ctx.strokeStyle='#f6d38b';ctx.lineWidth=10;ctx.strokeRect(7,7,754,166);
+  ctx.fillStyle='#fff1cc';ctx.font='bold 76px Cairo, Tahoma';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(name,384,91);
+  const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
+  const frontSign=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(w-1,5.8),.78),new THREE.MeshBasicMaterial({map:tex}));
+  frontSign.position.set(0,2.25,front+side*.365);frontSign.rotation.y=side<0?Math.PI:0;g.add(frontSign);
+  box(g,0,1.65,front+side*.18,Math.min(w-1.4,5.2),.75,.12,0x6b9ca0);
+  for(let k=0;k<5;k++)box(g,-2.05+k*.82,2.68,front+side*.48,.78,.09,.78,k%2?0xf1dfbd:0xb64d37);
+ }
+ for(let i=0;i<cols;i++){let xx=-w/2+1.15+i*(w-2.3)/(cols-1);box(g,xx,1.45,front+side*.3,.9,.08,.12,0x554c3c)}
+ return g;
+}
+const roadMat=asphalt;function road(x,z,w,d){let r=new THREE.Mesh(new THREE.PlaneGeometry(w,d),roadMat);r.rotation.x=-Math.PI/2;r.position.set(x,.025,z);r.receiveShadow=true;scene.add(r)}
+road(0,0,180,13);road(0,23,180,13);road(-22,0,12,180);road(20,0,12,180);road(62,0,12,180);
+sidewalk(0,-8.2,180,2.1);sidewalk(0,8.2,180,2.1);sidewalk(0,14.8,180,2.1);sidewalk(0,31.2,180,2.1);sidewalk(-29,0,2.1,180);sidewalk(-15,0,2.1,180);sidewalk(13,0,2.1,180);sidewalk(27,0,2.1,180);sidewalk(55,0,2.1,180);sidewalk(69,0,2.1,180);
+const dashMat=mat(0xe6d5b0);for(let x=-85;x<88;x+=8){box(scene,x,.06,0,4,.04,.18,0xe4d5b5);box(scene,x,.06,23,4,.04,.18,0xe4d5b5)}
+for(let z=-85;z<88;z+=8){box(scene,-22,.06,z,.18,.04,4,0xe4d5b5);box(scene,20,.06,z,.18,.04,4,0xe4d5b5)}
+// Street-life details: shop awnings, benches, bins, utility poles and overhead wires.
+function bench(x,z,rot=0){let g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);box(g,0,.55,0,1.8,.14,.55,0x80512f);for(let xx of [-.7,.7]){box(g,xx,.28,0,.12,.55,.12,0x353b39);box(g,xx,.85,-.2,.12,.55,.12,0x353b39)}}
+function bin(x,z){cyl(scene,x,.48,z,.35,.29,.9,0x3e6660,12);cyl(scene,x,.96,z,.37,.08,.12,0x293f3d,12)}
+function awning(x,z,color){let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,0,2.65,0,4.8,.13,1.4,color);for(let i=0;i<6;i++)box(g,-2+i*.8,2.57,.68,.78,.16,.12,i%2?0xf0e2c8:color)}
+bench(-8,-7,.15);bench(34,8,Math.PI/2);bin(-12,7);bin(42,-7);awning(-50,8,0x9b3930);awning(-20,8,0x276b63);awning(17,8,0xc18b36);awning(51,8,0x9b3930);
+for(let x of [-70,-35,0,35,70]){cyl(scene,x,5,-15,.09,.11,10,0x49443d,8);for(let z of [-13,-9])box(scene,x,7.5,z,1.8,.07,.07,0x3c3a35)}
+const buildingData=[
+[-76,-25,14,12,0xd6a56d,'بيت أمينة'],[-48,-25,14,12,0xe1c18a,'عمارة قديمة'],[-18,-25,14,12,0xc78355,'مخبز المنشية',1],[14,-25,14,12,0xd9b67d,'عطارة البحر',1],[46,-25,12,12,0xd8b77e,'قهوة المعلم',1],[75,-25,12,12,0xb97651,'سوبر ماركت',1],
+[-76,39,14,12,0xd9a45e,'مطعم كشري',1],[-46,39,14,12,0xd9c18d,'ورشة عم سيد',1],[-16,39,14,12,0xb97750,'مكتبة محطة الرمل',1],[16,39,14,12,0xd5ad70,'بيت العمدة'],[46,39,12,12,0xc98b59,'محل هدوم',1],[75,39,12,12,0xd8b77a,'صيدلية الحارة',1]
+]
+
+buildingData.forEach(a=>makeBuilding(...a));
+// Alexandria district markers: clear, walkable landmarks for El-Mansheya and Raml Station.
+function districtSign(x,z,title,subtitle,color){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ box(g,0,2.35,0,8.8,3.1,.32,color);
+ box(g,0,4.05,0,9.15,.18,.5,0xe8c98c);
+ const c=document.createElement('canvas');c.width=900;c.height=300;const q=c.getContext('2d');
+ q.fillStyle='#17343b';q.fillRect(0,0,900,300);q.strokeStyle='#f3d79a';q.lineWidth=12;q.strokeRect(10,10,880,280);
+ q.fillStyle='#fff1cf';q.textAlign='center';q.font='bold 100px Cairo, Tahoma';q.fillText(title,450,132);
+ q.font='bold 43px Cairo, Tahoma';q.fillStyle='#f3c66e';q.fillText(subtitle,450,225);
+ const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;
+ const face=new THREE.Mesh(new THREE.PlaneGeometry(8.8,3.1),new THREE.MeshBasicMaterial({map:texture}));face.position.set(0,2.35,.18);g.add(face);
+ box(g,-3.7,1.1,0,.18,2.2,.2,0x4b4c48);box(g,3.7,1.1,0,.18,2.2,.2,0x4b4c48);
+}
+districtSign(-61,8.95,'المنشية','قلب إسكندرية',0x1d5556);
+districtSign(60,31.95,'محطة الرمل','وسط البلد',0x8a4a31);
+
+
+function marketStall(x,z,name,cloth){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ box(g,0,.9,0,2.6,1.5,1.15,0x8b5b37);box(g,0,1.8,0,3,.16,1.5,cloth);
+ for(let xx of [-1.35,1.35])for(let zz of [-.55,.55])box(g,xx,1.0,zz,.09,2,.09,0x4a3930);
+ for(let i=0;i<5;i++)box(g,-.95+i*.47,1.65,.61,.4,.45,.18,[0xc76b3c,0xd5a64b,0x5f986c,0xc65d59,0x8b719e][i]);
+ const label=document.createElement('div');label.textContent=name;label.style.cssText='position:absolute;color:#fff2ce;font:900 11px Cairo;text-shadow:0 2px 4px #000;white-space:nowrap;transform:translate(-50%,-100%);pointer-events:none';document.body.appendChild(label);
+ return {g,label};
+}
+const stalls=[marketStall(-34,9.2,'خضار وفاكهة',0x9b4e39),marketStall(5,32.2,'كشري إسكندراني',0x28766c),marketStall(35,9.2,'سمك بحري',0x315e85)];
+function tree(x,z){let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);cyl(g,0,1,0,.18,.25,2,0x765039);sphere(g,0,2.6,0,1.2,0x47784e,[1,1.15,1]);sphere(g,-.6,2.4,.1,.75,0x588c55);sphere(g,.55,2.5,-.1,.8,0x3e7047)}
+for(let i=0;i<40;i++){let x=-78+(i*29)%156,z=-77+(i*43)%154;if(Math.abs(z)<9||Math.abs(z-23)<9||Math.abs(x+22)<9||Math.abs(x-20)<9||Math.abs(x-62)<9)continue;tree(x,z)}
+function lamp(x,z){let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);cyl(g,0,2,0,.07,.1,4,0x393c39);box(g,.35,4,0,.8,.12,.12,0x3e403a);sphere(g,.7,3.8,0,.24,0xffd78a);const light=new THREE.PointLight(0xffd28a,1.3,9);light.position.set(.7,3.6,0);g.add(light)}for(let x=-78;x<80;x+=18){lamp(x,-7);lamp(x,30)}
+function makePerson(name,x,z,shirt,skin=0xb97855){let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+// Layered clothes, articulated arms/legs and a more detailed stylized Egyptian face.
+const torso=cyl(g,0,1.02,0,.37,.43,1.05,shirt,18);torso.scale.z=.78;
+const neck=cyl(g,0,1.57,0,.13,.14,.22,skin,12);
+const head=sphere(g,0,1.88,0,.39,skin,[.86,1.08,.82]);
+sphere(g,0,2.19,-.035,.39,0x29231f,[1,.42,.9]);
+sphere(g,-.37,1.9,0,.105,skin,[.6,1,1]);sphere(g,.37,1.9,0,.105,skin,[.6,1,1]);
+for(let ex of [-.145,.145]){sphere(g,ex,1.91,.315,.058,0xf5e8d2,[1,.85,.45]);sphere(g,ex,1.91,.355,.028,0x211b18)}
+box(g,0,1.72,.345,.16,.035,.025,0x704437);sphere(g,0,1.82,.36,.018,0x6a4235);
+const armL=new THREE.Group(),armR=new THREE.Group();armL.position.set(-.39,1.38,0);armR.position.set(.39,1.38,0);g.add(armL,armR);
+cyl(armL,0,-.32,0,.12,.105,.66,skin,12);cyl(armR,0,-.32,0,.12,.105,.66,skin,12);
+const legL=new THREE.Group(),legR=new THREE.Group();legL.position.set(-.19,.58,0);legR.position.set(.19,.58,0);g.add(legL,legR);
+cyl(legL,0,-.25,0,.14,.12,.55,0x343a3c,12);cyl(legR,0,-.25,0,.14,.12,.55,0x343a3c,12);
+box(legL,0,-.55,.12,.25,.13,.42,0x282a2a);box(legR,0,-.55,.12,.25,.13,.42,0x282a2a);
+const label=document.createElement('div');label.textContent=name;label.style.cssText='position:absolute;color:white;font:700 12px Cairo;text-shadow:0 2px 4px #000;white-space:nowrap;transform:translate(-50%,-100%);pointer-events:none';document.body.appendChild(label);return {group:g,name,label,armL,armR,legL,legR,phase:Math.random()*6.28}}
+const people=[makePerson('عم رجب',-2,3,0x527a5b),makePerson('أمينة',-31,-7,0xa65f76,0xc98769),makePerson('كابتن شوقي',-4,39,0x39759b),makePerson('عم سيد',48,10,0x9c6b36),makePerson('بندق',9,-10,0xd17b37,0xc98a67),makePerson('سماح',-24,8,0x6975a0,0xc98769),makePerson('الحاج محمود',68,8,0x6c8260)];
+// Ambient pedestrians: they stroll along pavements and turn around at the ends.
+const walkers=[];
+for(let i=0;i<14;i++){
+ const lanes=[-82,-38,2,35,74,108], lane=lanes[i%lanes.length];
+ const zBase=[-39,16,45,72][i%4];
+ const person=makePerson('',lane,zBase,[0x527a5b,0x9b6b54,0x536f91,0x9a5470,0xb18a43][i%5],i%3===0?0xc98769:0xb97855);
+ person.walker=true;walkers.push({person,baseX:lane,baseZ:zBase,phase:i*1.71,speed:.55+(i%4)*.13,axis:i%2?'x':'z',span:3.5+(i%3)*1.2});
+}
+people[0].kind='coffee';people[1].kind='quest';people[2].kind='football';people[3].kind='work';people[4].kind='kid';people[5].kind='shop';people[6].kind='shop';
+function makeTuk(x,z){let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,0,.72,0,2.3,.9,3.3,0xe5a52c);box(g,0,1.55,-.25,2.15,.95,1.55,0x34818a);box(g,0,1.55,1.25,2.1,.85,.12,0xf2c35d);for(let xx of [-1,1])for(let zz of [-1.1,1.1]){let wh=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.2,16),mat(0x222629));wh.rotation.z=Math.PI/2;wh.position.set(xx, .4,zz);g.add(wh)}box(g,0,2.1,-.25,2.25,.12,1.9,0xe4a52c);box(g,0,1.48,-1.12,1.65,.58,.08,0x182a2d);box(g,0,1.17,-1.18,1.7,.08,.06,0xddd7bf);for(let xx of [-.78,.78]){sphere(g,xx,.83,1.67,.13,0xffe5a1);sphere(g,xx,.83,-1.65,.1,0xb52e25)}box(g,0,2.18,-.25,1.8,.08,1.5,0x263b3d);return g}
+const tuk=makeTuk(4,7);
+// A second drivable vehicle: a compact Egyptian microbus with windows, bumpers and wheels.
+function makeMicrobus(x,z){
+ let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ box(g,0,1.05,0,2.65,1.55,4.5,0xe7dfc7);
+ box(g,0,1.95,-.05,2.55,.55,4.15,0x2d5965);
+ for(let zz of [-1.55,-.55,.55,1.55]) for(let xx of [-1.34,1.34]) box(g,xx,1.95,zz,.035,.62,.68,0x9fc4c9);
+ box(g,0,1.9,2.28,2.35,.6,.08,0x24343a);box(g,0,.55,2.3,2.7,.25,.18,0x777b7b);
+ for(let xx of [-1.32,1.32])for(let zz of [-1.45,1.45]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.22,18),mat(0x202426));w.rotation.z=Math.PI/2;w.position.set(xx,.48,zz);g.add(w)}
+ for(let xx of [-.9,.9]){box(g,xx,.95,2.34,.34,.22,.08,0xffe7a0);box(g,xx,.95,-2.34,.34,.22,.08,0xb72e27)}
+ box(g,0,2.25,0,1.7,.08,2.1,0xe7dfc7);
+ return g;
+}
+const microbus=makeMicrobus(12,15);
+const player=makePerson('أنت',2,10,0x27628a,0xc98769);player.group.position.y=0; // third-person avatar
+// player face/hair details are modeled as 3D meshes, not a photo likeness
+let money=120,rep=0,quest=0,bag=false,driving=false,run=false,clock=480,dialogOpen=false,toastTimer=0;
+let vehicle='tuk',inside=false,returnPosition=null,returnRotation=0;
+const keys={},touch={};
+const interior=new THREE.Group();interior.position.set(0,0,200);scene.add(interior);
+function makeInterior(){
+ const wall=0xd8c5a3, floor=0x9a8061;
+ box(interior,0,-.12,0,15,.24,13,floor);
+ box(interior,0,2.1,-6.35,15,4.2,.25,wall);
+ box(interior,-7.35,2.1,0,.25,4.2,13,wall);box(interior,7.35,2.1,0,.25,4.2,13,wall);
+ box(interior,0,4.2,0,15,.22,13,0x765a43);
+ box(interior,-3,.65,-2,3.6,.3,1.2,0x70432b);box(interior,-3,1.35,-2.45,3.6,1.1,.18,0x8a5536);
+ box(interior,3,.55,1.4,2.5,.25,1.2,0x65442d);box(interior,3,1.15,1.4,2.5,.9,.18,0x8d6544);
+ for(let x of [-5,5]){box(interior,x,2.2,-6.18,1.35,1.7,.12,0x63808a);box(interior,x,2.2,-6.08,1.42,.08,.14,0xe6d4b3)}
+ box(interior,0,2.8,0,1.1,.12,.1,0xe5c98b);
+ const light=new THREE.PointLight(0xffd59a,2.4,22);light.position.set(0,3.7,0);interior.add(light);
+}
+makeInterior();
+const toast=t=>{let e=document.querySelector('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('show'),2200)};
+const stats=()=>{document.querySelector('#money').textContent=money+' ج';document.querySelector('#rep').textContent=rep};
+const mission=(a,b)=>{document.querySelector('#missionTitle').textContent=a;document.querySelector('#missionText').textContent=b};
+function close(){dialogOpen=false;document.querySelector('#dialog').classList.remove('show')}
+function showDialog(title,text,opts){dialogOpen=true;document.querySelector('#dTitle').textContent=title;document.querySelector('#dText').textContent=text;let box=document.querySelector('#dButtons');box.innerHTML='';opts.forEach(o=>{let b=document.createElement('button');b.textContent=o.label;if(o.alt)b.className='alt';b.onclick=()=>{o.go();close()};box.appendChild(b)});document.querySelector('#dialog').classList.add('show')}
+function nearest(){let best=null,d=1e9;for(let p of people){let q=player.group.position.distanceTo(p.group.position);if(q<d){d=q;best=p}}return d<4.2?best:null}
+function nearestBuilding(){
+ let pos=player.group.position,best=null,dist=1e9;
+ for(const b of buildingData){const door=new THREE.Vector3(b[0],0,b[1]+(b[1]>0?-1:1)*(b[3]/2+2.3));const d=pos.distanceTo(door);if(d<dist){dist=d;best={data:b,door}}}
+ return dist<5.2?best:null;
+}
+function enterBuilding(){
+ if(inside){inside=false;interior.visible=false;player.group.position.copy(returnPosition);player.group.rotation.y=returnRotation;toast('خرجت للحارة تاني');document.querySelector('#enter').innerHTML='<em>🚪</em>ادخل';return}
+ const b=nearestBuilding();if(!b){toast('قرّب من باب بيت أو محل عشان تدخل');return}
+ if(driving){toast('انزل من المركبة الأول');return}
+ returnPosition=player.group.position.clone();returnRotation=player.group.rotation.y;
+ inside=true;interior.visible=true;player.group.position.set(0,0,200);player.group.rotation.y=Math.PI;
+ document.querySelector('#enter').innerHTML='<em>↩️</em>اخرج';
+ toast('دخلت '+b.data[5]+' — استكشف المكان');
+}
+document.querySelector('#enter').onclick=enterBuilding;
+function interact(){if(dialogOpen)return;if(inside){showDialog('🏠 جوه المكان','استريح شوية يا معلم. المكان ده جزء من الحارة وتقدر تخرج منه في أي وقت.',[{label:'تمام',go:()=>toast('نورت المكان!')}]);return}let p=nearest();if(!p){let b=nearestBuilding();if(b){enterBuilding();return}toast('قرّب من شخص أو باب بيت الأول');return}
+if(p.kind==='quest')showDialog('👩 أمينة','يا ابني، خد كيس الشاي ده ووصّله لعم رجب عند القهوة.',[{label:'حاضر يا أمي',go:()=>{bag=true;quest=1;mission('توصيلة على القهوة','سلّم كيس الشاي لعم رجب.');toast('خدت كيس الشاي!')}},{label:'مشوار تاني',alt:true,go:()=>{}}]);
+else if(p.kind==='coffee')showDialog('☕ عم رجب',quest===1?'يا أهلاً! جايبلي كيس الشاي من أمينة؟':'يا صباح الفل يا ابني! القهوة قهوتك.',[{label:quest===1?'سلّم الكيس':'اشرب شاي (5 ج)',go:()=>{if(quest===1&&bag){bag=false;quest=2;money+=45;rep+=3;stats();mission('مهمة جديدة: خدمة الحارة','روح ساعد عم سيد في الورشة.');toast('استلمت 45 جنيه و3 سمعة!')}else if(money>=5){money-=5;stats();toast('الشاي المظبوط وصل.. صحة وهنا')}else toast('فلوسك مش مكفية')}},{label:'اسأله عن الحارة',alt:true,go:()=>toast('عم رجب: الحارة دي أهلها لبعض يا ابني!')}]);
+else if(p.kind==='football')showDialog('⚽ كابتن شوقي','تحدي ضربات جزاء! جرب حظك يا بطل.',[{label:'العب التحدي',go:()=>{if(Math.random()>.35){money+=35;rep+=2;toast('جوووول! كسبت 35 جنيه')}else toast('الحارس صدها! جرّب تاني');stats()}},{label:'بعدها',alt:true,go:()=>{}}]);
+else if(p.kind==='work')showDialog('🔧 عم سيد','تساعدني نرتب الورشة؟ الصنايعي الجدع ليه مكافأة.',[{label:'أساعدك',go:()=>{money+=quest>=2?28:18;rep++;stats();toast('قبضت مكافأتك يا معلم!')}},{label:'مش فاضي',alt:true,go:()=>{}}]);
+else if(p.kind==='kid')showDialog('🧃 بندق','معاك خمسة جنيه أجيب عصير؟', [{label:'اديه 5 جنيه',go:()=>{if(money>=5){money-=5;rep++;stats();toast('بندق فرحان وبيشكرك!')}else toast('معاكش كفاية')}},{label:'اهزر معاه',alt:true,go:()=>toast('بندق: إنت أهلاوي ولا زملكاوي؟ 😂')}]);
+else showDialog('🛒 '+p.name,'أهلاً بيك يا باشا! المحل منور.',[{label:'سندوتش فول (8 ج)',go:()=>{if(money>=8){money-=8;stats();toast('صحة وهنا!')}else toast('الفلوس مش مكفية')}},{label:'سلام',alt:true,go:()=>{}}])}
+document.querySelector('#interact').onclick=interact;
+document.querySelector('#ride').onclick=()=>{
+ let pos=player.group.position;
+ if(driving){const v=vehicle==='tuk'?tuk:microbus;driving=false;player.group.visible=true;player.group.position.copy(v.position);player.group.position.x+=2.2;toast('نزلت من المركبة');document.querySelector('#ride').innerHTML='<em>🛺</em>اركب';return}
+ if(inside){toast('اخرج للحارة الأول');return}
+ const dt=pos.distanceTo(tuk.position),dm=pos.distanceTo(microbus.position);
+ if(Math.min(dt,dm)<4.8){vehicle=dt<dm?'tuk':'microbus';driving=true;player.group.visible=false;toast(vehicle==='tuk'?'ركبت التوك توك!':'ركبت الميكروباص!');document.querySelector('#ride').innerHTML='<em>🚶</em>انزل'}
+ else toast('قرّب من التوك توك أو الميكروباص عشان تركب')
+};
+document.querySelector('#run').onpointerdown=()=>run=true;['pointerup','pointercancel','pointerleave'].forEach(e=>document.querySelector('#run').addEventListener(e,()=>run=false));
+document.querySelectorAll('[data-dir]').forEach(b=>{let d=b.dataset.dir;b.onpointerdown=e=>{e.preventDefault();touch[d]=true};['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>touch[d]=false))});
+// Virtual analog stick: pointer capture + preventDefault stops mobile copy/selection popups.
+const joy=document.querySelector('#joystick'),knob=document.querySelector('#stick');
+let joyPointer=null,joyX=0,joyY=0;
+function resetJoy(){joyPointer=null;joyX=0;joyY=0;touch.up=touch.down=touch.left=touch.right=false;knob.style.transform='translate(0px,0px)'}
+function moveJoy(e){
+ const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ let x=e.clientX-cx,y=e.clientY-cy,lim=r.width*.31,mag=Math.hypot(x,y)||1;
+ if(mag>lim){x=x/mag*lim;y=y/mag*lim}
+ joyX=x/lim;joyY=y/lim;knob.style.transform=`translate(${x}px,${y}px)`;
+ touch.left=joyX<-.22;touch.right=joyX>.22;touch.up=joyY<-.22;touch.down=joyY>.22;
+}
+joy.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();joyPointer=e.pointerId;joy.setPointerCapture(e.pointerId);moveJoy(e)});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer){e.preventDefault();moveJoy(e)}});
+joy.addEventListener('pointerup',e=>{if(e.pointerId===joyPointer){e.preventDefault();resetJoy()}});
+joy.addEventListener('pointercancel',resetJoy);
+joy.addEventListener('contextmenu',e=>e.preventDefault());
+document.querySelectorAll('.actions button').forEach(b=>{b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation()})});
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' '||e.key==='Enter'){e.preventDefault();interact()}if(e.key==='Escape')close()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let dragging=false,lastX=0,orbit=0;renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX});addEventListener('pointerup',()=>dragging=false);addEventListener('pointermove',e=>{if(dragging){orbit-=(e.clientX-lastX)*.006;lastX=e.clientX}});
+document.querySelector('#startBtn').onclick=()=>{document.querySelector('#start').classList.remove('show');toast('صباح الفل! انزل اكتشف الحارة ❤️')};
+const clockEl=document.querySelector('#clock');const clockTick=()=>{clock+=.025;let h=Math.floor(clock/60)%24,m=Math.floor(clock%60);clockEl.textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')};
+const target=new THREE.Vector3();const cameraOffset=new THREE.Vector3();
+function frame(){requestAnimationFrame(frame);let dx=0,dz=0;if(keys.arrowup||keys.w||touch.up)dz--;if(keys.arrowdown||keys.s||touch.down)dz++;if(keys.arrowleft||keys.a||touch.left)dx--;if(keys.arrowright||keys.d||touch.right)dx++;
+let len=Math.hypot(dx,dz)||1,moveSpeed=driving?14.5:run?11.8:7.2,s=moveSpeed*.016;
+if(dx||dz){let dir=new THREE.Vector3(dx/len,0,dz/len);let angle=Math.atan2(dir.x,dir.z);
+ if(driving){const v=vehicle==='tuk'?tuk:microbus;v.rotation.y=angle;v.position.addScaledVector(dir,s*(vehicle==='tuk'?1.9:1.55))}
+ else if(inside){player.group.rotation.y=angle;player.group.position.addScaledVector(dir,s)}
+ else{player.group.rotation.y=angle;player.group.position.addScaledVector(dir,s)}
+}
+let moving=!!(dx||dz);if(!driving){const walkPhase=performance.now()*(run?.017:.012);const stride=moving?(run?.92:.58):.025;const swing=moving?Math.sin(walkPhase)*stride:Math.sin(performance.now()*.002)*.025;player.legL.rotation.x=swing;player.legR.rotation.x=-swing;player.armL.rotation.x=-swing*.82-(moving?.08:0);player.armR.rotation.x=swing*.82+(moving?.08:0);player.group.position.y=moving?Math.abs(Math.sin(walkPhase*2))*(run?.095:.055):0;player.group.rotation.z=moving&&run?Math.sin(walkPhase)*.035:0;}people.forEach((p,i)=>{p.group.position.y=Math.sin(performance.now()*.0015+p.phase)*.018;p.armL.rotation.x=Math.sin(performance.now()*.001+p.phase)*.045;p.armR.rotation.x=-p.armL.rotation.x});
+walkers.forEach((w,i)=>{const t=performance.now()*.001*w.speed+w.phase;const p=w.person; if(w.axis==='x'){p.group.position.x=w.baseX+Math.sin(t)*w.span;p.group.position.z=w.baseZ;p.group.rotation.y=Math.cos(t)>0?Math.PI/2:-Math.PI/2}else{p.group.position.x=w.baseX;p.group.position.z=w.baseZ+Math.sin(t)*w.span;p.group.rotation.y=Math.cos(t)>0?0:Math.PI}const swing=Math.sin(t*3.2)*.42;p.legL.rotation.x=swing;p.legR.rotation.x=-swing;p.armL.rotation.x=-swing*.7;p.armR.rotation.x=swing*.7;p.group.position.y=Math.abs(Math.sin(t*3.2))*.035});let obj=driving?(vehicle==='tuk'?tuk:microbus):player.group;
+if(inside){obj.position.x=THREE.MathUtils.clamp(obj.position.x,-5.8,5.8);obj.position.z=THREE.MathUtils.clamp(obj.position.z,194.8,205.8)}
+else{obj.position.x=THREE.MathUtils.clamp(obj.position.x,-84,84);obj.position.z=THREE.MathUtils.clamp(obj.position.z,-84,84)}
+target.copy(obj.position);target.y=1.2;cameraOffset.set(Math.sin(orbit)*(inside?8:10),inside?5.2:6.8,Math.cos(orbit)*(inside?8:10));let desired=target.clone().add(cameraOffset);camera.position.lerp(desired,.09);camera.lookAt(target.x,target.y+.5,target.z);
+people.forEach(p=>{let v=p.group.position.clone();v.y=2.7;v.project(camera);let x=(v.x*.5+.5)*innerWidth,y=(-v.y*.5+.5)*innerHeight;p.label.style.left=x+'px';p.label.style.top=y+'px';p.label.style.display=!p.walker&&!inside&&v.z<1?'block':'none'});stalls.forEach(st=>{let v=st.g.position.clone();v.y=3;v.project(camera);st.label.style.left=((v.x*.5+.5)*innerWidth)+'px';st.label.style.top=((-v.y*.5+.5)*innerHeight)+'px';st.label.style.display=!inside&&v.z<1?'block':'none'});
+clockTick();renderer.render(scene,camera)}
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});frame();
+}catch(e){console.error(e);document.querySelector('#error').style.display='block'}
+</script></body></html>
